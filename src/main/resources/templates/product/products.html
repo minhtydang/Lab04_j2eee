@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{_layout}">
+<head>
+    <title>Danh sách sản phẩm</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <h1>Danh sách sản phẩm</h1>
+    
+    <!-- Flash Messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    
+    <a th:href="@{/products/create}" class="btn btn-primary mb-3">
+        <i class="bi bi-plus-circle"></i> Thêm mới sản phẩm
+    </a>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Tên sản phẩm</th>
+                <th>Hình ảnh</th>
+                <th>Giá</th>
+                <th>Danh mục</th>
+                <th style="width: 180px;">Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- Empty state -->
+            <tr th:if="${#lists.isEmpty(listproduct)}">
+                <td colspan="6" class="text-center text-muted py-5">
+                    <i class="bi bi-inbox" style="font-size: 3rem; opacity: 0.3;"></i>
+                    <p class="mb-2 mt-3">Chưa có sản phẩm nào.</p>
+                    <a th:href="@{/products/create}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-plus-circle"></i> Thêm sản phẩm đầu tiên
+                    </a>
+                </td>
+            </tr>
+            
+            <tr th:each="product : ${listproduct}">
+                <td th:text="${product.id}"></td>
+                <td th:text="${product.name}"></td>
+                <td class="text-center">
+                    <img th:if="${product.image != null}"
+                         th:src="@{'/images/' + ${product.image}}"
+                         style="height: 80px; width: auto;" 
+                         class="img-thumbnail" 
+                         th:alt="${product.name}" />
+                    <span th:if="${product.image == null}" class="text-muted">
+                        <i class="bi bi-image"></i> Không có ảnh
+                    </span>
+                </td>
+                <!-- Format giá tiền -->
+                <td class="text-end">
+                    <strong th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></strong>
+                </td>
+                <td>
+                    <span th:if="${product.category != null}" 
+                          class="badge bg-info text-dark" 
+                          th:text="${product.category.name}"></span>
+                    <span th:if="${product.category == null}" 
+                          class="text-muted">Chưa phân loại</span>
+                </td>
+                <td>
+                    <a th:href="@{/products/edit/{id}(id=${product.id})}" 
+                       class="btn btn-warning btn-sm">
+                        <i class="bi bi-pencil"></i> Sửa
+                    </a>
+                    
+                    <!-- Đổi từ link sang form POST -->
+                    <form th:action="@{/products/delete/{id}(id=${product.id})}" 
+                          method="post" 
+                          style="display:inline;">
+                        <button type="submit" 
+                                class="btn btn-danger btn-sm"
+                                onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+                            <i class="bi bi-trash"></i> Xóa
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{_layout}">
+
+<head>
+    <title>Chỉnh sửa sản phẩm</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a th:href="@{/products}">Sản phẩm</a></li>
+                <li class="breadcrumb-item active">Chỉnh sửa</li>
+            </ol>
+        </nav>
+
+        <h2><i class="bi bi-pencil-square"></i> Chỉnh sửa sản phẩm</h2>
+
+        <!-- Error message from controller -->
+        <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            <span th:text="${error}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+
+        <form th:action="@{/products/edit}" th:object="${product}" method="post" enctype="multipart/form-data">
+            <input type="hidden" th:field="*{id}" />
+
+            <div class="mb-3">
+                <label class="form-label">Tên sản phẩm: <span class="text-danger">*</span></label>
+                <input type="text" th:field="*{name}" class="form-control"
+                    th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''" placeholder="Nhập tên sản phẩm" />
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Giá: <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <input type="number" th:field="*{price}" class="form-control"
+                        th:classappend="${#fields.hasErrors('price')} ? 'is-invalid' : ''" placeholder="0" min="1" />
+                    <span class="input-group-text">VNĐ</span>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Hình ảnh hiện tại:</label>
+                <br>
+                <div th:if="${product.image != null}" class="mb-2">
+                    <img th:src="@{'/images/' + ${product.image}}" width="150" class="img-thumbnail"
+                        th:alt="${product.name}" />
+                </div>
+                <div th:if="${product.image == null}" class="text-muted mb-2">
+                    <i class="bi bi-image"></i> Chưa có ảnh
+                </div>
+                <input type="hidden" th:field="*{image}">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Chọn ảnh mới (nếu muốn thay đổi):</label>
+                <input type="file" name="imageProduct" class="form-control"
+                    accept="image/jpeg,image/jpg,image/png,image/gif,image/webp" />
+                <div class="form-text">
+                    <i class="bi bi-info-circle"></i> Chấp nhận: JPG, PNG, GIF, WEBP. Tối đa 5MB.
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Danh mục: <span class="text-danger">*</span></label>
+                <select th:field="*{category}" class="form-select"
+                    th:classappend="${#fields.hasErrors('category')} ? 'is-invalid' : ''">
+                    <option value="">-- Chọn danh mục --</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                        th:selected="${cat.id == product.category?.id}"></option>
+                </select>
+                <div class="invalid-feedback" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save"></i> Lưu thay đổi
+                </button>
+                <a th:href="@{/products}" class="btn btn-secondary">
+                    <i class="bi bi-x-circle"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+</body>
+
+</html>
